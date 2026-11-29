@@ -188,3 +188,18 @@ int unpack_rle_line_logic(const char* line, char* unpacked, int max_unpacked_siz
     unpacked[out_pos] = '\0';
     return char_count;
 }
+
+void write_adventure_report(const char* name, int day, int floor_level,
+    int resources_mined, int monsters_killed, int hero_level, int fainted) {
+    FILE* f = fopen("diary.txt", "a");
+    if (f == NULL) {
+        printf("Ошибка открытия файла diary.txt!\n");
+        return;
+    }
+    fprintf(f, "[Отчёт о вылазке] %s\n", name);
+    fprintf(f, "День %d, этаж %d%s\n", day, floor_level, fainted ? " (обморок, эвакуация)" : " (штатный выход)");
+    fprintf(f, "Добыто ресурсов: %d, побеждено монстров: %d\n", resources_mined, monsters_killed);
+    fprintf(f, "Уровень героя: %d\n", hero_level);
+    fprintf(f, "-----------------------------------\n");
+    fclose(f);
+}

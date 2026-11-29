@@ -158,3 +158,13 @@ int find_item_id_logic(char item_names[MAX_ITEMS][MAX_NAME_LEN], const char* sea
     }
     return -1;
 }
+
+bool add_item_to_inventory(int inventory[], int item_id) {
+    for (int i = 0; i < MAX_ITEMS; i++) {
+        if (inventory[i] == ITEM_EMPTY) {
+            inventory[i] = item_id;
+            return true;
+        }
+    }
+    return false;
+}
