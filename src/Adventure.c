@@ -381,8 +381,8 @@ static void eat_food(struct Player* player, struct Session* s) {
     }
 
     printf("\nУ вас есть %d яблок, у вас есть %d морковок.\n", apples, carrots);
-    if (apples > 0) printf("Нажмите 1 чтобы съесть яблоко (+%d сытости, +%d сил)\n", APPLE_HUNGER, APPLE_STAMINA);
-    if (carrots > 0) printf("Нажмите 2 чтобы съесть морковку (+%d сытости, +%d сил)\n", CARROT_HUNGER, CARROT_STAMINA);
+    if (apples > 0) printf("Нажмите 1 чтобы съесть яблоко (+%d сытости, +%d выносливости)\n", APPLE_HUNGER, APPLE_STAMINA);
+    if (carrots > 0) printf("Нажмите 2 чтобы съесть морковку (+%d сытости, +%d выносливости)\n", CARROT_HUNGER, CARROT_STAMINA);
     printf("Нажмите любую другую клавишу для отмены\n");
 
     int choice = _getch();
