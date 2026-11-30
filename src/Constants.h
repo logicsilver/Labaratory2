@@ -47,7 +47,6 @@ enum ItemID {
 
 #define CELL_EMPTY    '0'
 #define CELL_WALL     '#'
-#define CELL_BARRIER  '!'
 #define CELL_HOME     'D'
 #define CELL_STAIRS   'U'
 #define CELL_PLAYER   'Y'
@@ -64,10 +63,9 @@ enum ItemID {
 
 #define MAP_MIN_SIZE       7
 #define MAP_SIZE_RANGE     20
-#define BARRIER_CHANCE     20   
-#define WIND_PCT           15   
+#define WIND_PCT           4   
 #define WIND_DIR_COUNT     4
-#define FOOD_MIN_COUNT     2
+#define FOOD_MIN_COUNT     1
 #define FOOD_EXTRA_RANGE   2
 
 #define WIND_MAX_STEPS     3

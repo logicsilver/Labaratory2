@@ -46,7 +46,6 @@ int main(void) {
 
     char item_names[MAX_ITEMS][MAX_NAME_LEN] = { 0 };
 
-    // Загрузка предоставлена модулю Inventory
     if (load_items_from_file("items.txt", item_names)) {
         printf("Предметы загружены из items.txt!\n");
     }
@@ -66,61 +65,61 @@ int main(void) {
         int choice = get_safe_int();
 
         switch (choice) {
-        case 0: // Выход
+        case 0:
             printf("\n[Выполняется выход...]\n");
-            free_player(player); //  очистка памяти 
+            free_player(player); 
             run = false;
             break;
-        case 1: // Создать / пересоздать персонажа
+        case 1:
             player = create_player(player);
             break;
-        case 2: // Карточка персонажа
+        case 2:
             show_player_card(player, current_day, current_hour, item_names);
             break;
-        case 3: // Часы
+        case 3:
             show_clock(current_day, current_hour);
             break;
-        case 4: // Ждать
+        case 4:
             fast_forward_time(&current_day, &current_hour);
             break;
-        case 5: // Спать
+        case 5:
             sleep_player(player, &current_day, &current_hour);
             break;
 
 
-        case 6: // Инвентарь
+        case 6:
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else print_inventory(player->inventory, item_names);
             break;
-        case 7: // Положить предмет
+        case 7:
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else put_item(player->inventory);
             break;
-        case 8: // Выбросить предмет
+        case 8:
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else drop_item(player->inventory);
             break;
-        case 9: // Устранение дубликатов
+        case 9:
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else remove_duplicates(player->inventory);
             break;
-        case 10: // Поиск
+        case 10: 
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else find_item(player->inventory, item_names);
             break;
-        case 11: // Дневник
+        case 11:
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else write_diary(player->name, current_day, current_hour, player->inventory, item_names);
             break;
-        case 12: // Расшифровка
+        case 12: 
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else decode_notes(player->name, current_day, player->inventory, item_names);
             break;
-        case 13: // Распаковать карту
+        case 13:
             output_map();
             break;
-        case 14: // Приключение
-            to_adventure(player, &current_day, &current_hour);
+        case 14:
+            to_adventure(player, &current_day, &current_hour, item_names);
             break;
         default:
             printf("\nНеверный пункт меню, попробуйте еще раз!\n");
