@@ -26,6 +26,7 @@ enum MenuOption {
 #define MAX_RESULT_LEN   2048
 #define MAX_EVENT_LEN    256
 
+
 #define HOURS_PER_DAY    24
 #define PERCENT_MAX      100
 #define ADVENTURE_BASE_GOLD_MULT 50
@@ -61,11 +62,11 @@ enum ItemID {
 #define SYM_HEAL      '+'
 #define SYM_MONSTER   'M'
 
-#define MAP_MIN_SIZE       7
+#define MAP_MIN_SIZE       8
 #define MAP_SIZE_RANGE     20
-#define WIND_PCT           4   
+#define WIND_PCT           5   
 #define WIND_DIR_COUNT     4
-#define FOOD_MIN_COUNT     1
+#define FOOD_MIN_COUNT     2
 #define FOOD_EXTRA_RANGE   2
 
 #define WIND_MAX_STEPS     3
