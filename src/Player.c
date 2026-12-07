@@ -107,8 +107,7 @@ struct Player* create_player(struct Player* current_player) {
         int choice = get_safe_int();
         if (choice != 1) return current_player;
 
-        printf("Память структуры по адресу %p освобождена\n", (void*)current_player);
-        free(current_player);
+        free_player(current_player);
     }
 
     struct Player* new_player = (struct Player*)malloc(sizeof(struct Player));
@@ -153,8 +152,10 @@ void show_player_card(struct Player* player, int current_day, int current_hour, 
 }
 
 void free_player(struct Player* player) {
-    if (player != NULL) {
-        printf("Память структуры по адресу %p освобождена\n", (void*)player);
-        free(player);
-    }
+    if (player == NULL) return;
+    update_play_time(player);
+    printf("\n[Итоговая статистика перед удалением героя]");
+    print_stats(player);
+    printf("Память структуры по адресу %p освобождена\n", (void*)player);
+    free(player);
 }
