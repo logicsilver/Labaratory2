@@ -135,4 +135,13 @@ enum ItemID {
 #define KEY_LEN              32
 #define FORMAT_LEN           16
 #define LAST_HOUR            (HOURS_PER_DAY - 1)
+
+#define MENU_INPUT_LEN       32
+#define MENU_INVALID         (-1)
+#define NUMBER_BASE          10
+
+#define MAX_PATH_LEN         260
+#define FLAG_PREFIX          "--"
+#define FLAG_LOAD            "--load"
+#define FLAG_HELP            "--help"
 #endif

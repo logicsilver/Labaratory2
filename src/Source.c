@@ -14,6 +14,16 @@
 #include "Adventure.h"
 #include "Player.h"
 #include "Save.h"
+#include "Cli.h"
+
+static const char* save_path(const struct Config* config) {
+    return config->has_load_file ? config->load_file : SAVE_FILE_NAME;
+}
+
+
+
+
+
 
 void print_menu(struct Player* player) {
     if (player != NULL) {
@@ -37,56 +47,72 @@ void print_menu(struct Player* player) {
     printf("   [12] - Расшифровать старые записи\n");
     printf("   [13] - Распаковать карту фермы (Вариант 10)\n");
     printf("   [14] - Отправиться в приключение\n");
-    printf("   [15] - Сохранить персонажа\n");
-    printf("   [16] - Импортировать персонажа\n");
-    printf("   [17] - Вывести меню общей статистики\n");
+    printf("   [S] - Сохранить персонажа\n");
+    printf("   [L] - Импортировать персонажа\n");
+    printf("   [P] - Вывести меню общей статистики\n");
     printf("\nВведите пункт -> ");
 }
 
-static void menu_save(struct Player* player, int day, int hour) {
+static void menu_save(struct Player* player, int day, int hour, const struct Config* config) {
     if (player == NULL) {
         printf("\n[Ошибка] Персонаж не создан!\n");
         return;
     }
-    if (save_player(player, day, hour, SAVE_FILE_NAME)) {
-        printf("\nПерсонаж %s сохранён в %s!\n", player->name, SAVE_FILE_NAME);
+    if (save_player(player, day, hour, save_path(config))) {
+        printf("\nПерсонаж %s сохранён в %s!\n", player->name, save_path(config));
     }
 }
 
-// Возвращает нового героя или старого если загрузка не удалась
-static struct Player* menu_load(struct Player* player, int* day, int* hour) {
-    struct Player* loaded = load_player(SAVE_FILE_NAME, day, hour);
+static struct Player* menu_load(struct Player* player, int* day, int* hour, const struct Config* config) {
+    struct Player* loaded = load_player(save_path(config), day, hour);
     if (loaded == NULL) return player;
 
     free_player(player);
-    printf("\nПерсонаж %s загружен из %s!\n", loaded->name, SAVE_FILE_NAME);
+    printf("\nПерсонаж %s загружен из %s!\n", loaded->name, save_path(config));
     return loaded;
 }
 
-int main(void) {
+
+static struct Player* startup_player(const struct Config* config, int* day, int* hour) {
+    if (!config->has_load_file) return NULL;
+
+    struct Player* player = load_player(config->load_file, day, hour);
+    if (player == NULL) {
+        printf("Игра запущена без загруженного персонажа.\n");
+        return NULL;
+    }
+    printf("\nПерсонаж %s загружен из %s!\n", player->name, config->load_file);
+    return player;
+}
+
+
+int main(int argc, char* argv[]) {
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
     setlocale(LC_ALL, ".UTF8");
 
-    char item_names[MAX_ITEMS][MAX_NAME_LEN] = { 0 };
+    struct Config config;
+    enum ParseResult parsed = parse_arguments(argc, argv, &config);
+    if (parsed == PARSE_HELP) {
+        print_help();
+        return 0;
+    }
+    if (parsed == PARSE_ERROR) {
+        printf("Запустите игру с ключом %s, чтобы увидеть справку.\n", FLAG_HELP);
+        return 1;
+    }
 
-    if (load_items_from_file("items.txt", item_names)) {
-        printf("Предметы загружены из items.txt!\n");
-    }
-    else {
-        printf("\n[Предупреждение]: Файл items.txt не найден, загружены стандартные названия.\n");
-    }
+    char item_names[MAX_ITEMS][MAX_NAME_LEN] = { 0 };
 
     bool run = true;
     int current_day = 1;
     int current_hour = 8;
 
-    // Изначально персонажа нет казатель равен NULL.
-    struct Player* player = NULL;
+    struct Player* player = startup_player(&config, &current_day, &current_hour);
 
     while (run) {
         print_menu(player);
-        int choice = get_safe_int();
+        int choice = get_menu_choice();
 
         switch (choice) {
         case 0:
@@ -109,8 +135,6 @@ int main(void) {
         case 5:
             sleep_player(player, &current_day, &current_hour);
             break;
-
-
         case 6:
             if (player == NULL) printf("\n[Ошибка] Персонаж не создан!\n");
             else print_inventory(player->inventory, item_names);
@@ -146,10 +170,10 @@ int main(void) {
             to_adventure(player, &current_day, &current_hour, item_names);
             break;
         case 15:
-            menu_save(player, current_day, current_hour);
+            menu_save(player, current_day, current_hour, &config);
             break;
         case 16:
-            player = menu_load(player, &current_day, &current_hour);
+            player = menu_load(player, &current_day, &current_hour, &config);
             break;
         case 17:
             show_stats(player);
