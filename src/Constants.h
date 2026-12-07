@@ -131,4 +131,8 @@ enum ItemID {
 
 #define SAVE_FILE_NAME       "save.txt"
 #define SAVE_MAGIC           "FARMER_SAVE_V1"
+
+#define KEY_LEN              32
+#define FORMAT_LEN           16
+#define LAST_HOUR            (HOURS_PER_DAY - 1)
 #endif

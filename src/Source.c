@@ -53,6 +53,16 @@ static void menu_save(struct Player* player, int day, int hour) {
     }
 }
 
+// Возвращает нового героя или старого если загрузка не удалась
+static struct Player* menu_load(struct Player* player, int* day, int* hour) {
+    struct Player* loaded = load_player(SAVE_FILE_NAME, day, hour);
+    if (loaded == NULL) return player;
+
+    free_player(player);
+    printf("\nПерсонаж %s загружен из %s!\n", loaded->name, SAVE_FILE_NAME);
+    return loaded;
+}
+
 int main(void) {
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
@@ -139,6 +149,7 @@ int main(void) {
             menu_save(player, current_day, current_hour);
             break;
         case 16:
+            player = menu_load(player, &current_day, &current_hour);
             break;
         case 17:
             show_stats(player);
