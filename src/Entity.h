@@ -36,4 +36,7 @@ enum InteractResult interact_with_entity(struct Player* player, struct Entity* e
     char** map, char item_names[MAX_ITEMS][MAX_NAME_LEN],
     struct AdventureStats* stats, char* event, size_t event_size);
 
+void record_damage_dealt(struct Player* player, int damage);
+void record_damage_taken(struct Player* player, int damage);
+
 #endif

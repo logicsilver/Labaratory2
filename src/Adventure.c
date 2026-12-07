@@ -301,6 +301,7 @@ static bool pick_up_food(struct Player* player, struct Session* s, int x, int y,
 static void pay_step_costs(struct Player* player) {
     player->stamina -= STEP_STAMINA_COST;
     player->steps_taken++;
+    player->stats.steps++;
     if (player->steps_taken % HUNGER_STEP_INTERVAL == 0) player->hunger -= HUNGER_PER_TICK;
     if (player->hunger < HUNGER_STARVE_LIMIT) player->hp -= STARVE_DAMAGE;
 }
@@ -438,6 +439,7 @@ static void start_floor(struct Player* player, struct Session* s) {
 
     s->entities = generate_entities(m->grid, m->size, m->floor_counter, &s->entity_count);
     s->on_floor = true;
+    if (m->floor_counter > player->stats.max_floor) player->stats.max_floor = m->floor_counter;
 }
 
 static void end_floor(struct Session* s) {

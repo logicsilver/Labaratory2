@@ -141,6 +141,14 @@ static void remove_entity(struct Entity* e, char** map) {
     map[e->y][e->x] = CELL_EMPTY;
 }
 
+static void record_damage_dealt(struct Player* player, int damage) {
+    if (damage > player->stats.max_damage_dealt) player->stats.max_damage_dealt = damage;
+}
+
+static void record_damage_taken(struct Player* player, int damage) {
+    if (damage > player->stats.max_damage_taken) player->stats.max_damage_taken = damage;
+}
+
 static void give_item(struct Player* player, int item_id, char item_names[MAX_ITEMS][MAX_NAME_LEN],
     char* event, size_t size, const char* prefix) {
     if (add_item_to_inventory(player->inventory, item_id)) {
@@ -163,11 +171,13 @@ static void gain_exp(struct Player* player, int amount, char* event, size_t size
 static enum InteractResult mine_resource(struct Player* player, struct Entity* e, char** map,
     char item_names[MAX_ITEMS][MAX_NAME_LEN], struct AdventureStats* stats, char* event, size_t size) {
     e->hp -= player->attack;
+    record_damage_dealt(player, player->attack);
     append_event(event, size, "Вы бьёте объект: -%d. ", player->attack);
 
     if (e->hp <= 0) {
         remove_entity(e, map);
         stats->resources_mined++;
+        player->stats.resources_mined++;
         give_item(player, e->drop_item_id, item_names, event, size, "Вы разрубили объект и получили");
         gain_exp(player, EXP_PER_RESOURCE, event, size);
     }
@@ -181,6 +191,7 @@ static void monster_defeated(struct Player* player, struct Entity* e, char** map
     char item_names[MAX_ITEMS][MAX_NAME_LEN], struct AdventureStats* stats, char* event, size_t size) {
     remove_entity(e, map);
     stats->monsters_killed++;
+    player->stats.monsters_killed++;
     player->gold += e->reward_gold;
     append_event(event, size, "Монстр повержен! +%d золота. ", e->reward_gold);
     if (roll_percent(MONSTER_DROP_CHANCE)) {
@@ -193,6 +204,7 @@ static enum InteractResult fight_monster(struct Player* player, struct Entity* e
     char item_names[MAX_ITEMS][MAX_NAME_LEN], struct AdventureStats* stats, char* event, size_t size) {
     int dealt = calc_damage(player->attack, e->defense);
     e->hp -= dealt;
+    record_damage_dealt(player, dealt);
     append_event(event, size, "Вы бьёте монстра: -%d. ", dealt);
 
     if (e->hp <= 0) {
@@ -202,6 +214,7 @@ static enum InteractResult fight_monster(struct Player* player, struct Entity* e
 
     int taken = calc_damage(e->attack, player->defense);
     player->hp -= taken;
+    record_damage_taken(player, taken);
     append_event(event, size, "Монстр бьёт вас: -%d HP. ", taken);
     return INTERACT_STAY;
 }
@@ -213,6 +226,7 @@ static enum InteractResult use_heal(struct Player* player, struct Entity* e, cha
     player->stamina += HEAL_STAMINA_AMOUNT;
     if (player->stamina > player->max_stamina) player->stamina = player->max_stamina;
     remove_entity(e, map);
+    player->stats.heals_used++;
     append_event(event, size, "Вы съели ягоды: +%d HP, +%d сил. ", HEAL_HP_AMOUNT, HEAL_STAMINA_AMOUNT);
     return INTERACT_STEP;
 }
