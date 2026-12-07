@@ -39,6 +39,7 @@ static void init_player_stats(struct Player* p) {
     p->exp = 0;
     p->level = PLAYER_START_LEVEL;
     init_stats(&p->stats);
+    p->session_start = time(NULL);
 }
 
 static void init_player_inventory(struct Player* p) {
@@ -59,6 +60,12 @@ static void init_stats(struct Stats* stats) {
     stats->max_damage_taken = 0;
     stats->best_floor_time = STATS_NO_RECORD;
     stats->play_time = 0;
+}
+
+void update_play_time(struct Player* player) {
+    time_t now = time(NULL);
+    player->stats.play_time += (int)difftime(now, player->session_start);
+    player->session_start = now;
 }
 
 static void print_time(const char* title, int seconds) {
@@ -90,6 +97,7 @@ void show_stats(struct Player* player) {
         printf("\n[Ошибка] Персонаж еще не создан!\n");
         return;
     }
+    update_play_time(player);
     print_stats(player);
 }
 

@@ -1,6 +1,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <time.h>
 #include "Constants.h"
 
 struct Food {
@@ -40,6 +41,7 @@ struct Player {
     int level;
     int inventory[MAX_ITEMS];
     struct Stats stats;
+    time_t session_start;
 };
 
 struct Player* create_player(struct Player* current_player);
@@ -50,4 +52,5 @@ int add_experience(struct Player* player, int amount);
 void print_stats(const struct Player* player);
 void show_stats(struct Player* player);
 void init_stats(struct Stats* stats);
+void update_play_time(struct Player* player);
 #endif

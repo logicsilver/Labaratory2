@@ -43,6 +43,7 @@ struct Session {
     int* day;
     int* hour;
     char (*item_names)[MAX_NAME_LEN];
+    time_t floor_start;
 };
 
 /* ================= Карта ================= */
@@ -274,7 +275,14 @@ static bool hero_is_down(const struct Player* player, int hour) {
     return player->hp <= 0 || player->stamina <= 0 || is_night(hour);
 }
 
+static void record_floor_time(struct Player* player, const struct Session* s) {
+    int elapsed = (int)difftime(time(NULL), s->floor_start);
+    int* best = &player->stats.best_floor_time;
+    if (*best == STATS_NO_RECORD || elapsed < *best) *best = elapsed;
+}
+
 static void next_floor(struct Player* player, struct Session* s) {
+    record_floor_time(player, s);
     s->map->floor_counter++;
     player->stamina -= FLOOR_STAMINA_COST;
     player->hunger -= FLOOR_HUNGER_COST;
@@ -440,6 +448,7 @@ static void start_floor(struct Player* player, struct Session* s) {
     s->entities = generate_entities(m->grid, m->size, m->floor_counter, &s->entity_count);
     s->on_floor = true;
     if (m->floor_counter > player->stats.max_floor) player->stats.max_floor = m->floor_counter;
+    s->floor_start = time(NULL);
 }
 
 static void end_floor(struct Session* s) {
