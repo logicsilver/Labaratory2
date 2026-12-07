@@ -17,6 +17,8 @@ enum MenuOption {
     MENU_DECODE = 12,
     MENU_UNPACK_MAP = 13,
     MENU_ADVENTURE = 14,
+    MENU_SAVE = 15,
+    MENU_LOAD = 16,
     MENU_STATS = 17
 };
 
@@ -126,4 +128,7 @@ enum ItemID {
 
 #define STATS_NO_RECORD      (-1)
 #define SECONDS_PER_MINUTE   60
+
+#define SAVE_FILE_NAME       "save.txt"
+#define SAVE_MAGIC           "FARMER_SAVE_V1"
 #endif

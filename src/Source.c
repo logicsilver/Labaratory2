@@ -13,6 +13,7 @@
 #include "FileManager.h"
 #include "Adventure.h"
 #include "Player.h"
+#include "Save.h"
 
 void print_menu(struct Player* player) {
     if (player != NULL) {
@@ -36,7 +37,20 @@ void print_menu(struct Player* player) {
     printf("   [12] - Расшифровать старые записи\n");
     printf("   [13] - Распаковать карту фермы (Вариант 10)\n");
     printf("   [14] - Отправиться в приключение\n");
+    printf("   [15] - Сохранить персонажа\n");
+    printf("   [16] - Импортировать персонажа\n");
+    printf("   [17] - Вывести меню общей статистики\n");
     printf("\nВведите пункт -> ");
+}
+
+static void menu_save(struct Player* player, int day, int hour) {
+    if (player == NULL) {
+        printf("\n[Ошибка] Персонаж не создан!\n");
+        return;
+    }
+    if (save_player(player, day, hour, SAVE_FILE_NAME)) {
+        printf("\nПерсонаж %s сохранён в %s!\n", player->name, SAVE_FILE_NAME);
+    }
 }
 
 int main(void) {
@@ -120,6 +134,11 @@ int main(void) {
             break;
         case 14:
             to_adventure(player, &current_day, &current_hour, item_names);
+            break;
+        case 15:
+            menu_save(player, current_day, current_hour);
+            break;
+        case 16:
             break;
         case 17:
             show_stats(player);
