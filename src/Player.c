@@ -38,6 +38,7 @@ static void init_player_stats(struct Player* p) {
     p->defense = PLAYER_BASE_DEFENSE;
     p->exp = 0;
     p->level = PLAYER_START_LEVEL;
+    init_stats(&p->stats);
 }
 
 static void init_player_inventory(struct Player* p) {
@@ -46,6 +47,50 @@ static void init_player_inventory(struct Player* p) {
     }
     p->inventory[0] = ITEM_HOE;
     p->inventory[1] = ITEM_WATER_CAN;
+}
+
+static void init_stats(struct Stats* stats) {
+    stats->steps = 0;
+    stats->resources_mined = 0;
+    stats->heals_used = 0;
+    stats->monsters_killed = 0;
+    stats->max_floor = 0;
+    stats->max_damage_dealt = 0;
+    stats->max_damage_taken = 0;
+    stats->best_floor_time = STATS_NO_RECORD;
+    stats->play_time = 0;
+}
+
+static void print_time(const char* title, int seconds) {
+    printf("%s: %d мин %d сек\n", title, seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE);
+}
+
+void print_stats(const struct Player* player) {
+    const struct Stats* s = &player->stats;
+    printf("\n=== СТАТИСТИКА ИГРОКА: %s ===\n", player->name);
+    printf("Шагов сделано: %d\n", s->steps);
+    printf("Добыто ресурсов: %d\n", s->resources_mined);
+    printf("Собрано аптечек: %d\n", s->heals_used);
+    printf("Побеждено монстров: %d\n", s->monsters_killed);
+    printf("Максимальный этаж: %d\n", s->max_floor);
+    printf("Максимальный нанесённый урон: %d\n", s->max_damage_dealt);
+    printf("Максимальный полученный урон: %d\n", s->max_damage_taken);
+    if (s->best_floor_time == STATS_NO_RECORD) {
+        printf("Рекорд скорости этажа: пока нет\n");
+    }
+    else {
+        print_time("Рекорд скорости этажа", s->best_floor_time);
+    }
+    print_time("Всего времени в игре", s->play_time);
+    printf("==============================\n");
+}
+
+void show_stats(struct Player* player) {
+    if (player == NULL) {
+        printf("\n[Ошибка] Персонаж еще не создан!\n");
+        return;
+    }
+    print_stats(player);
 }
 
 struct Player* create_player(struct Player* current_player) {

@@ -16,7 +16,8 @@ enum MenuOption {
     MENU_DIARY = 11,
     MENU_DECODE = 12,
     MENU_UNPACK_MAP = 13,
-    MENU_ADVENTURE = 14
+    MENU_ADVENTURE = 14,
+    MENU_STATS = 17
 };
 
 #define MAX_ITEMS        12
@@ -123,4 +124,6 @@ enum ItemID {
 #define HEAL_HP_AMOUNT       25
 #define HEAL_STAMINA_AMOUNT  15
 
+#define STATS_NO_RECORD      (-1)
+#define SECONDS_PER_MINUTE   60
 #endif

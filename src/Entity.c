@@ -126,7 +126,7 @@ static void append_event(char* dst, size_t size, const char* fmt, ...) {
     va_end(args);
 }
 
-// Урон = Атака - Защита / 2, но не менее 1
+// Урон = Атака - Защита / 2 но не менее 1
 static int calc_damage(int attack, int defense) {
     int dmg = attack - defense / 2;
     return (dmg < 1) ? 1 : dmg;

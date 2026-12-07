@@ -121,6 +121,9 @@ int main(void) {
         case 14:
             to_adventure(player, &current_day, &current_hour, item_names);
             break;
+        case 17:
+            show_stats(player);
+            break;
         default:
             printf("\nНеверный пункт меню, попробуйте еще раз!\n");
             break;

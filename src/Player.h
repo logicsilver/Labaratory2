@@ -11,6 +11,18 @@ struct Food {
     int item_id;
 };
 
+struct Stats {
+    int steps;
+    int resources_mined;
+    int heals_used;
+    int monsters_killed;
+    int max_floor;
+    int max_damage_dealt;
+    int max_damage_taken;
+    int best_floor_time;
+    int play_time;
+};
+
 struct Player {
     char name[MAX_NAME_LEN];
     int hp;
@@ -27,6 +39,7 @@ struct Player {
     int exp;
     int level;
     int inventory[MAX_ITEMS];
+    struct Stats stats;
 };
 
 struct Player* create_player(struct Player* current_player);
@@ -34,4 +47,7 @@ void show_player_card(struct Player* player, int current_day, int current_hour, 
 void free_player(struct Player* player);
 int add_experience(struct Player* player, int amount);
 
+void print_stats(const struct Player* player);
+void show_stats(struct Player* player);
+void init_stats(struct Stats* stats);
 #endif
