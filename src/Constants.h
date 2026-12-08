@@ -144,4 +144,7 @@ enum ItemID {
 #define FLAG_PREFIX          "--"
 #define FLAG_LOAD            "--load"
 #define FLAG_HELP            "--help"
+#define FLAG_SEED            "--seed"
+#define FLAG_GODMODE         "--godmode"
+#define FLAG_NAME            "--name"
 #endif

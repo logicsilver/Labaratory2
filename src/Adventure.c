@@ -44,6 +44,8 @@ struct Session {
     int* hour;
     char (*item_names)[MAX_NAME_LEN];
     time_t floor_start;
+    bool godmode;
+    struct Stats stats_backup;
 };
 
 /* ================= Карта ================= */
@@ -144,6 +146,7 @@ static void draw_hud(const struct Player* player, const struct Session* s) {
         player->level, player->exp, player->level * EXP_PER_LEVEL, player->attack, player->defense);
     printf("Последнее событие: %s\n", s->last_event);
     printf("Управление: [W,A,S,D] | [E - Поесть] | [Q - Выйти домой]\n");
+    if (s->godmode) printf("[GODMODE: бесконечные HP и выносливость, рекорды не сохраняются]\n");
 }
 
 static void render(const struct Player* player, const struct Session* s, HANDLE hConsole) {
@@ -177,6 +180,13 @@ static void remove_one_item(int inventory[], int item_id) {
             return;
         }
     }
+}
+
+static void apply_godmode(struct Player* player, const struct Session* s) {
+    if (!s->godmode) return;
+    player->hp = player->max_hp;
+    player->stamina = player->max_stamina;
+    player->hunger = MAX_HUNGER;
 }
 
 /* ================= Ветер ================= */
@@ -462,12 +472,16 @@ static void play_floor(struct Player* player, struct Session* s, HANDLE hConsole
     while (s->on_floor) {
         render(player, s, hConsole);              // Render
         int key = read_key();                     // Input
-        if (key != KEY_NONE) handle_key(player, s, key); // Update
+        if (key != KEY_NONE) {
+            apply_godmode(player, s);
+            handle_key(player, s, key);
+            apply_godmode(player, s);
+        }
     }
 }
 
 static void init_session(struct Session* s, struct Map* map, int* day, int* hour,
-    char item_names[MAX_ITEMS][MAX_NAME_LEN]) {
+    char item_names[MAX_ITEMS][MAX_NAME_LEN], const struct Config* config, const struct Player* player) {
     s->map = map;
     s->map->floor_counter = 1;
     s->entities = NULL;
@@ -483,12 +497,15 @@ static void init_session(struct Session* s, struct Map* map, int* day, int* hour
     s->day = day;
     s->hour = hour;
     s->item_names = item_names;
+    s->godmode = config->godmode;
+    s->stats_backup = player->stats;
 }
 
-static void finish_adventure(const struct Player* player, struct Session* s) {
+static void finish_adventure(struct Player* player, struct Session* s) {
     if (!s->fainted) s->end_day = *s->day;
     write_adventure_report(player->name, s->end_day, s->map->floor_counter,
         s->stats.resources_mined, s->stats.monsters_killed, player->level, s->fainted);
+    if (s->godmode) player->stats = s->stats_backup;   // в godmode рекорды не сохраняются
 }
 
 static bool can_start_adventure(const struct Player* player, int hour) {
@@ -507,11 +524,17 @@ static bool can_start_adventure(const struct Player* player, int hour) {
     return true;
 }
 
+static void seed_generator(const struct Config* config) {
+    if (config->has_seed) srand(config->seed);
+    else srand((unsigned int)time(NULL));
+}
+
 void to_adventure(struct Player* player, int* current_day, int* current_hour,
-    char item_names[MAX_ITEMS][MAX_NAME_LEN]) {
+    char item_names[MAX_ITEMS][MAX_NAME_LEN], const struct Config* config) {
+
     if (!can_start_adventure(player, *current_hour)) return;
 
-    srand((unsigned int)time(NULL));
+    seed_generator(config);
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
     struct Map* level_map = (struct Map*)malloc(sizeof(struct Map));
@@ -521,8 +544,7 @@ void to_adventure(struct Player* player, int* current_day, int* current_hour,
     }
 
     struct Session session;
-    init_session(&session, level_map, current_day, current_hour, item_names);
-
+    init_session(&session, level_map, current_day, current_hour, item_names, config, player);
     while (session.in_dungeon) {
         start_floor(player, &session);
         play_floor(player, &session, hConsole);

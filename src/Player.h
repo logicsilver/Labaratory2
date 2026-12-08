@@ -44,7 +44,7 @@ struct Player {
     time_t session_start;
 };
 
-struct Player* create_player(struct Player* current_player);
+struct Player* create_player(struct Player* current_player, const char* preset_name);
 void show_player_card(struct Player* player, int current_day, int current_hour, char item_names[MAX_ITEMS][MAX_NAME_LEN]);
 void free_player(struct Player* player);
 int add_experience(struct Player* player, int amount);

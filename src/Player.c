@@ -101,7 +101,16 @@ void show_stats(struct Player* player) {
     print_stats(player);
 }
 
-struct Player* create_player(struct Player* current_player) {
+static void read_player_name(struct Player* p, const char* preset_name) {
+    if (preset_name != NULL) {
+        snprintf(p->name, MAX_NAME_LEN, "%s", preset_name);
+        return;
+    }
+    printf("Введите имя нового фермера -> ");
+    read_utf8_word(p->name, MAX_NAME_LEN);
+}
+
+struct Player* create_player(struct Player* current_player, const char* preset_name) {
     if (current_player != NULL) {
         printf("Персонаж уже существует Хотите удалить его и создать нового? (1 - Да, 0 - Нет): ");
         int choice = get_safe_int();
@@ -116,8 +125,7 @@ struct Player* create_player(struct Player* current_player) {
         return NULL;
     }
 
-    printf("Введите имя нового фермера -> ");
-    read_utf8_word(new_player->name, MAX_NAME_LEN);
+    read_player_name(new_player, preset_name);
 
     init_player_stats(new_player);
     init_player_inventory(new_player);

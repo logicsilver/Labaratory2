@@ -58,6 +58,12 @@ static void menu_save(struct Player* player, int day, int hour, const struct Con
         printf("\n[Ошибка] Персонаж не создан!\n");
         return;
     }
+
+    if (config->godmode) {
+        printf("\n[Godmode] В режиме отладки сохранение отключено.\n");
+        return;
+    }
+
     if (save_player(player, day, hour, save_path(config))) {
         printf("\nПерсонаж %s сохранён в %s!\n", player->name, save_path(config));
     }
@@ -74,14 +80,19 @@ static struct Player* menu_load(struct Player* player, int* day, int* hour, cons
 
 
 static struct Player* startup_player(const struct Config* config, int* day, int* hour) {
-    if (!config->has_load_file) return NULL;
+    struct Player* player = NULL;
 
-    struct Player* player = load_player(config->load_file, day, hour);
-    if (player == NULL) {
+    if (config->has_load_file) {
+        player = load_player(config->load_file, day, hour);
+        if (player != NULL) {
+            printf("\nПерсонаж %s загружен из %s!\n", player->name, config->load_file);
+            return player;
+        }
         printf("Игра запущена без загруженного персонажа.\n");
-        return NULL;
     }
-    printf("\nПерсонаж %s загружен из %s!\n", player->name, config->load_file);
+    if (config->has_name) {
+        player = create_player(NULL, config->name);
+    }
     return player;
 }
 
@@ -121,7 +132,7 @@ int main(int argc, char* argv[]) {
             run = false;
             break;
         case 1:
-            player = create_player(player);
+            player = create_player(player, config.has_name ? config.name : NULL);
             break;
         case 2:
             show_player_card(player, current_day, current_hour, item_names);
@@ -167,7 +178,7 @@ int main(int argc, char* argv[]) {
             output_map();
             break;
         case 14:
-            to_adventure(player, &current_day, &current_hour, item_names);
+            to_adventure(player, &current_day, &current_hour, item_names, &config);
             break;
         case 15:
             menu_save(player, current_day, current_hour, &config);
